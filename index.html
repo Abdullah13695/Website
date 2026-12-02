@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RouteWise AI | Smart Travel Planner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">R</span><span>RouteWise <b>AI</b><small>SMART ROUTE PLANNER</small></span></a>
+    <nav><a href="#planner">Planner</a><a href="#history">My journeys</a><a href="#assistant">AI assistant</a></nav>
+    <button id="accountBtn" class="outline">Sign in</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><span class="eyebrow">PLAN SMARTER · TRAVEL BETTER</span>
+        <h1>Every stop.<br><em>One smarter route.</em></h1>
+        <p>Plan multi-destination journeys, compare route orders and estimate your fuel cost — all in one place.</p>
+        <a class="primary-link" href="#planner">Plan a journey <span>→</span></a>
+      </div>
+      <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="route-line"></div><span class="pin pin-a">A</span><span class="pin pin-b">B</span><span class="pin pin-c">C</span><span class="hero-car">↗</span><div class="art-label">ROUTE OPTIMIZED <b>✓</b></div></div>
+    </section>
+
+    <section id="planner" class="section">
+      <div class="section-heading"><div><span class="eyebrow">YOUR TRIP, ORGANIZED</span><h2>Journey planner</h2></div><span class="live-pill"><i></i> Map & routing enabled</span></div>
+      <div class="planner-grid">
+        <div class="panel form-panel">
+          <label for="start">Starting location</label>
+          <div class="search-row"><input id="start" placeholder="e.g. Islamabad, Pakistan"><button class="icon-btn" id="useLocation" title="Use my location">◎</button></div>
+          <div class="label-row"><label>Destinations</label><span id="stopCount">0 stops</span></div>
+          <div id="stops"></div>
+          <button class="add-stop" id="addStop">＋ Add destination</button>
+          <div class="two-fields">
+            <div><label for="efficiency">Vehicle efficiency</label><div class="unit-input"><input id="efficiency" type="number" min="0.1" step="0.1" value="14"><span>km/L</span></div></div>
+            <div><label for="fuelPrice">Fuel price</label><div class="unit-input"><input id="fuelPrice" type="number" min="0" step="0.01" value="280"><span>PKR/L</span></div></div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="optimize" checked> Optimize destination order</label>
+          <button id="planBtn" class="primary full">Find best route <span>→</span></button>
+          <p class="tiny-note">Route and fuel figures are estimates. Actual conditions may vary.</p>
+        </div>
+        <div class="map-panel">
+          <div id="map"></div>
+          <div class="map-legend"><span><i class="dot start-dot"></i> Start</span><span><i class="dot stop-dot"></i> Stops</span><span><i class="line-key"></i> Route</span></div>
+        </div>
+      </div>
+      <div id="results" class="results hidden">
+        <div class="result-head"><div><span class="eyebrow">YOUR RECOMMENDED PLAN</span><h3>Route summary</h3></div><button id="saveTrip" class="outline">Save journey</button></div>
+        <div class="stats">
+          <div class="stat"><span>Total distance</span><b id="distance">—</b></div>
+          <div class="stat"><span>Estimated duration</span><b id="duration">—</b></div>
+          <div class="stat"><span>Fuel required</span><b id="fuel">—</b></div>
+          <div class="stat"><span>Estimated fuel cost</span><b id="cost">—</b></div>
+        </div>
+        <div class="order-box"><b>Recommended stop order</b><ol id="routeOrder"></ol></div>
+      </div>
+    </section>
+
+    <section id="history" class="section history-section">
+      <div class="section-heading"><div><span class="eyebrow">YOUR TRAVEL RECORD</span><h2>Journey history</h2></div><button id="clearHistory" class="text-button">Clear history</button></div>
+      <div id="historyList" class="history-list"><div class="empty-state">Your saved journeys will appear here.</div></div>
+    </section>
+
+    <section id="assistant" class="section assistant-section">
+      <div class="assistant-copy"><span class="eyebrow">ROUTEWISE COMPANION</span><h2>Ask your travel assistant.</h2><p>Get help understanding your route, comparing options and planning fuel expenses.</p></div>
+      <div class="chat-panel"><div class="chat-title"><span class="assistant-avatar">✦</span><div><b>RouteWise Assistant</b><small>Ready to help with your trip</small></div></div><div id="chatMessages" class="chat-messages"><div class="bubble bot">Hi! I can explain your route, distance, estimated fuel cost or optimization. What would you like to know?</div></div><form id="chatForm"><input id="chatInput" placeholder="Ask about your journey..." autocomplete="off"><button class="send-btn" aria-label="Send">↑</button></form></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">R</span><span>RouteWise <b>AI</b><small>SMART ROUTE PLANNER</small></span></a><span>Software Engineering Project · RouteWise AI</span></footer>
+
+  <dialog id="authDialog"><form method="dialog" id="authForm"><button class="close-dialog" value="cancel">×</button><span class="eyebrow">YOUR ROUTEWISE ACCOUNT</span><h2 id="authTitle">Welcome back</h2><label for="authName" id="nameLabel" class="hidden">Name</label><input id="authName" class="auth-input hidden" placeholder="Your name"><label for="authEmail">Email</label><input id="authEmail" class="auth-input" type="email" required placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" class="auth-input" type="password" required minlength="6" placeholder="At least 6 characters"><button id="authSubmit" class="primary full" value="default">Sign in</button><p id="authSwitch">New here? <a href="#" id="toggleAuth">Create an account</a></p><p class="tiny-note">Demo accounts are stored in this browser. Do not use a real password.</p></form></dialog>
+  <div id="toast" role="status"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
