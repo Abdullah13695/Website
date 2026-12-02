@@ -1,0 +1,66 @@
+CREATE DATABASE IF NOT EXISTS routewise_ai
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE routewise_ai;
+
+CREATE TABLE IF NOT EXISTS Users (
+  user_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS Vehicles (
+  vehicle_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  vehicle_name VARCHAR(120) NOT NULL,
+  fuel_efficiency_km_l DECIMAL(8,2) NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Locations (
+  location_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  label VARCHAR(160) NOT NULL,
+  latitude DECIMAL(10,7) NOT NULL,
+  longitude DECIMAL(10,7) NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Routes (
+  route_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  start_name VARCHAR(255) NOT NULL,
+  total_distance_km DECIMAL(10,2) NOT NULL,
+  duration_minutes DECIMAL(10,2) NOT NULL,
+  estimated_fuel_litres DECIMAL(10,2) NOT NULL,
+  estimated_fuel_cost DECIMAL(12,2) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Route_Stops (
+  stop_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  route_id BIGINT NOT NULL,
+  stop_order INT NOT NULL,
+  location_name VARCHAR(255) NOT NULL,
+  latitude DECIMAL(10,7) NOT NULL,
+  longitude DECIMAL(10,7) NOT NULL,
+  FOREIGN KEY (route_id) REFERENCES Routes(route_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Journey_History (
+  history_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  route_id BIGINT NOT NULL,
+  status ENUM('planned','completed') DEFAULT 'planned',
+  FOREIGN KEY (route_id) REFERENCES Routes(route_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS AI_Recommendations (
+  recommendation_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  route_id BIGINT NOT NULL,
+  prompt TEXT NOT NULL,
+  response TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (route_id) REFERENCES Routes(route_id) ON DELETE CASCADE
+);
